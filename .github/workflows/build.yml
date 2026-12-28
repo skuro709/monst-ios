@@ -2,8 +2,8 @@ name: iOS build (unsigned IPA)
 
 on:
   workflow_dispatch:        # 手動で ▶ 実行
-  push:
-    branches: [main]
+  # push:
+    # branches: [main]
 
 jobs:
   build:
