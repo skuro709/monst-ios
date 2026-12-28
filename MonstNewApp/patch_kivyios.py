@@ -1,0 +1,28 @@
+#!/usr/bin/env python3
+# 使い方: python patch_kivyios.py kivy-ios   (kivy-ios のフォルダを指定)
+import sys, re, pathlib
+root = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "kivy-ios")
+PY, MAJ = "3.14.0", "3.14"
+
+def patch(rel, pairs):
+    p = root / rel
+    s = p.read_text()
+    for pat, rep in pairs:
+        s2 = re.sub(pat, rep, s)
+        if s2 == s:
+            print("!! 未一致（手で確認）:", rel, pat)
+        s = s2
+    p.write_text(s)
+    print("patched", rel)
+
+patch("kivy_ios/recipes/python3/__init__.py", [
+    (r'version = "3\.11\.\d+"',            f'version = "{PY}"'),
+    (r'library = "libpython3\.11\.a"',     f'library = "libpython{MAJ}.a"'),
+    (r'set_python\(self, "3\.11"\)',       f'set_python(self, "{MAJ}")'),
+    (r'python_ver_dir = "python3\.11"',    f'python_ver_dir = "python{MAJ}"'),
+])
+patch("kivy_ios/recipes/hostpython3/__init__.py", [
+    (r'version = "3\.11\.\d+"',            f'version = "{PY}"'),
+    (r'set_hostpython\(self, "3\.11"\)',   f'set_hostpython(self, "{MAJ}")'),
+    (r'\.cpython-311m?-darwin\.so',        f'.cpython-{MAJ.replace(".", "")}-darwin.so'),
+])
