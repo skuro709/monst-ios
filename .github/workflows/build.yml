@@ -1,4 +1,4 @@
-name: iOS build (unsigned IPA)
+name: iOS build (unsigned IPA) 
 
 on:
   workflow_dispatch:        # 手動で ▶ 実行
@@ -33,6 +33,7 @@ jobs:
           python3 -m venv venv
           . venv/bin/activate
           pip install -e .
+          pip install Cython==0.29.36
 
       - name: Cache kivy-ios build        # 2回目以降を数分で終わらせる
         id: kivy-cache
