@@ -8,7 +8,7 @@ def patch(rel, pairs):
     p = root / rel
     s = p.read_text()
     for pat, rep in pairs:
-        s2 = re.sub(pat, rep, s)
+        s2 = re.sub(pat, rep, s, flags=re.M)
         if s2 == s:
             print("!! 未一致（手で確認）:", rel, pat)
         s = s2
@@ -23,6 +23,16 @@ patch("kivy_ios/recipes/python3/__init__.py", [
     (r'python3\.11',                       f'python{MAJ}'),
     (r'config-3\.11-darwin',               f'config-{MAJ}-darwin'),
     (r'python311\.zip',                    'python314.zip'),
+    (r'.*apply_patch\("configure\.patch"\)\n', ''),
+])
+patch("kivy_ios/recipes/python3/ModulesSetup", [
+    (r'^_blake2 .*\n', '_blake2 blake2module.c\n'),
+    (r'^_contextvars .*\n', ''),
+    (r'^_crypt .*\n', ''),
+    (r'^_sha3 .*\n', '_sha3 sha3module.c\n'),
+    (r'^_sha256 .*\n', '_sha2 sha2module.c\n'),
+    (r'^_sha512 .*\n', ''),
+    (r'^audioop .*\n', ''),
 ])
 patch("kivy_ios/recipes/hostpython3/__init__.py", [
     (r'version = "3\.11\.\d+"',            f'version = "{PY}"'),
@@ -30,3 +40,15 @@ patch("kivy_ios/recipes/hostpython3/__init__.py", [
     (r'\.cpython-311m?-darwin\.so',        f'.cpython-{MAJ.replace(".", "")}-darwin.so'),
     (r'.*apply_patch\("disable_sysconfig_cflags\.patch"\)\n', ''),
 ])
+
+# Python 3.12以降はsetuptoolsが同梱されないため、最新版を入れてパッチ適用をやめる
+p = root / "kivy_ios/recipes/hostpython3/__init__.py"
+s = p.read_text()
+i = s.index("        # hostpython3 installs bundled")
+s = s[:i] + '''        pip = sh.Command(
+            join(self.ctx.dist_dir, "hostpython3", "bin", "pip3"))
+        shprint(pip, "install", "setuptools")
+'''
+s += "\n\nrecipe = Hostpython3Recipe()\n"
+p.write_text(s)
+print("patched hostpython3 setuptools")
