@@ -35,6 +35,10 @@ patch("kivy_ios/recipes/python3/__init__.py", [
      '                "AR={}".format(build_env["AR"]),\n'
      '                "RANLIB={}".format(sh.xcrun("-find", "-sdk", plat.sdk, "ranlib").strip()),\n'
      '                "STRIP={}".format(sh.xcrun("-find", "-sdk", plat.sdk, "strip").strip()),\n'),
+    (r'"LDFLAGS=\{\} -undefined dynamic_lookup"', '"LDFLAGS={}"'),
+    (r'("ac_cv_func_pthread_getcpuclockid=no",\n)',
+     r'\1                "ac_cv_func_pthread_getattr_np=no",' + '\n'
+     '                "ac_cv_func_pthread_condattr_setclock=no",\n'),
 ])
 patch("kivy_ios/recipes/python3/ModulesSetup", [
     (r'^_blake2 .*\n', '_blake2 blake2module.c\n'),
