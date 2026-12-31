@@ -15,6 +15,11 @@ def patch(rel, pairs):
     p.write_text(s)
     print("patched", rel)
 
+patch("kivy_ios/toolchain.py", [
+    (r'-miphoneos-version-min=9\.0', '-miphoneos-version-min=13.0'),
+    (r'-miphonesimulator-version-min=9\.0', '-miphonesimulator-version-min=13.0'),
+    (r'-mmacosx-version-min=10\.9', '-mmacosx-version-min=11.0'),
+])
 patch("kivy_ios/recipes/python3/__init__.py", [
     (r'version = "3\.11\.\d+"',            f'version = "{PY}"'),
     (r'library = "libpython3\.11\.a"',     f'library = "libpython{MAJ}.a"'),
@@ -39,6 +44,7 @@ patch("kivy_ios/recipes/hostpython3/__init__.py", [
     (r'set_hostpython\(self, "3\.11"\)',   f'set_hostpython(self, "{MAJ}")'),
     (r'\.cpython-311m?-darwin\.so',        f'.cpython-{MAJ.replace(".", "")}-darwin.so'),
     (r'.*apply_patch\("disable_sysconfig_cflags\.patch"\)\n', ''),
+    (r'-mmacosx-version-min=10\.12',       '-mmacosx-version-min=11.0'),
 ])
 
 # Python 3.12以降はsetuptoolsが同梱されないため、最新版を入れてパッチ適用をやめる
