@@ -58,3 +58,20 @@ s = s[:i] + '''        pip = sh.Command(
 s += "\n\nrecipe = Hostpython3Recipe()\n"
 p.write_text(s)
 print("patched hostpython3 setuptools")
+
+# Python 3.14のconfigureはiOSで--enable-frameworkを必須にするが、
+# kivy-iosは静的ライブラリ前提のため、そのチェックだけ外す
+p = root / "kivy_ios/recipes/python3/__init__.py"
+s = p.read_text()
+old = '        self.apply_patch("dynload_shlib.patch")\n'
+new = old + '''        with open(join(self.build_dir, "configure")) as fd:
+            configure = fd.read()
+        configure = configure.replace(
+            'iOS) as_fn_error $? "iOS builds must use --enable-framework" "$LINENO" 5 ;;',
+            'iOS) : ;;')
+        with open(join(self.build_dir, "configure"), "w") as fd:
+            fd.write(configure)
+'''
+assert old in s
+p.write_text(s.replace(old, new))
+print("patched python3 configure framework check")
