@@ -29,6 +29,12 @@ patch("kivy_ios/recipes/python3/__init__.py", [
     (r'config-3\.11-darwin',               f'config-{MAJ}-darwin'),
     (r'python311\.zip',                    'python314.zip'),
     (r'.*apply_patch\("configure\.patch"\)\n', ''),
+    (r'("CC=\{\}"\.format\(build_env\["CC"\]\),\n)',
+     r'\1                "CPP={} -E".format(build_env["CC"]),' + '\n'
+     '                "CXX={}".format(build_env["CXX"]),\n'
+     '                "AR={}".format(build_env["AR"]),\n'
+     '                "RANLIB={}".format(sh.xcrun("-find", "-sdk", plat.sdk, "ranlib").strip()),\n'
+     '                "STRIP={}".format(sh.xcrun("-find", "-sdk", plat.sdk, "strip").strip()),\n'),
 ])
 patch("kivy_ios/recipes/python3/ModulesSetup", [
     (r'^_blake2 .*\n', '_blake2 blake2module.c\n'),
