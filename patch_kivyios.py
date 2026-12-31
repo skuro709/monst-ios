@@ -20,9 +20,13 @@ patch("kivy_ios/recipes/python3/__init__.py", [
     (r'library = "libpython3\.11\.a"',     f'library = "libpython{MAJ}.a"'),
     (r'set_python\(self, "3\.11"\)',       f'set_python(self, "{MAJ}")'),
     (r'python_ver_dir = "python3\.11"',    f'python_ver_dir = "python{MAJ}"'),
+    (r'python3\.11',                       f'python{MAJ}'),
+    (r'config-3\.11-darwin',               f'config-{MAJ}-darwin'),
+    (r'python311\.zip',                    'python314.zip'),
 ])
 patch("kivy_ios/recipes/hostpython3/__init__.py", [
     (r'version = "3\.11\.\d+"',            f'version = "{PY}"'),
     (r'set_hostpython\(self, "3\.11"\)',   f'set_hostpython(self, "{MAJ}")'),
     (r'\.cpython-311m?-darwin\.so',        f'.cpython-{MAJ.replace(".", "")}-darwin.so'),
+    (r'.*apply_patch\("disable_sysconfig_cflags\.patch"\)\n', ''),
 ])
