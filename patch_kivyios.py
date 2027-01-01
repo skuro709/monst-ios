@@ -88,6 +88,10 @@ new = old + '''        with open(join(self.build_dir, "configure")) as fd:
             'FRAMEWORKALTINSTALLFIRST=; FRAMEWORKALTINSTALLLAST=; '
             'FRAMEWORKPYTHONW=; INSTALLTARGETS="commoninstall bininstall maninstall"; '
             'FRAMEWORKUNIXTOOLSPREFIX="${prefix}"; enable_framework= ;;')
+        configure = configure.replace(
+            'MODULE_DEPS_SHARED="$MODULE_DEPS_SHARED '
+            '\\\\$(PYTHONFRAMEWORKDIR)/\\\\$(PYTHONFRAMEWORK)"',
+            'MODULE_DEPS_SHARED="$MODULE_DEPS_SHARED"')
         with open(join(self.build_dir, "configure"), "w") as fd:
             fd.write(configure)
 '''
