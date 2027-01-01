@@ -34,7 +34,10 @@ patch("kivy_ios/recipes/python3/__init__.py", [
      '                "CXX={}".format(build_env["CXX"]),\n'
      '                "AR={}".format(build_env["AR"]),\n'
      '                "RANLIB={}".format(sh.xcrun("-find", "-sdk", plat.sdk, "ranlib").strip()),\n'
-     '                "STRIP={}".format(sh.xcrun("-find", "-sdk", plat.sdk, "strip").strip()),\n'),
+     '                "STRIP={}".format(sh.xcrun("-find", "-sdk", plat.sdk, "strip").strip()),\n'
+     '                "LDSHARED={} -bundle -undefined dynamic_lookup".format(build_env["CC"]),\n'
+     '                "LDCXXSHARED={} -bundle -undefined dynamic_lookup".format(build_env["CXX"]),\n'
+     '                "LINKFORSHARED=-framework CoreFoundation",\n'),
     (r'"LDFLAGS=\{\} -undefined dynamic_lookup"', '"LDFLAGS={}"'),
     (r'("ac_cv_func_pthread_getcpuclockid=no",\n)',
      r'\1                "ac_cv_func_pthread_getattr_np=no",' + '\n'
@@ -70,7 +73,7 @@ p.write_text(s)
 print("patched hostpython3 setuptools")
 
 # Python 3.14のconfigureはiOSで--enable-frameworkを必須にするが、
-# kivy-iosは静的ライブラリ前提のため、そのチェックだけ外す
+# kivy-iosは静的ライブラリ前提のため、frameworkなしの設定に置き換える
 p = root / "kivy_ios/recipes/python3/__init__.py"
 s = p.read_text()
 old = '        self.apply_patch("dynload_shlib.patch")\n'
@@ -78,7 +81,13 @@ new = old + '''        with open(join(self.build_dir, "configure")) as fd:
             configure = fd.read()
         configure = configure.replace(
             'iOS) as_fn_error $? "iOS builds must use --enable-framework" "$LINENO" 5 ;;',
-            'iOS) : ;;')
+            'iOS) PYTHONFRAMEWORK=; PYTHONFRAMEWORKDIR=no-framework; '
+            'PYTHONFRAMEWORKPREFIX=; PYTHONFRAMEWORKINSTALLDIR=; '
+            'PYTHONFRAMEWORKINSTALLNAMEPREFIX=; RESSRCDIR=; '
+            'FRAMEWORKINSTALLFIRST=; FRAMEWORKINSTALLLAST=; '
+            'FRAMEWORKALTINSTALLFIRST=; FRAMEWORKALTINSTALLLAST=; '
+            'FRAMEWORKPYTHONW=; INSTALLTARGETS="commoninstall bininstall maninstall"; '
+            'FRAMEWORKUNIXTOOLSPREFIX="${prefix}"; enable_framework= ;;')
         with open(join(self.build_dir, "configure"), "w") as fd:
             fd.write(configure)
 '''
