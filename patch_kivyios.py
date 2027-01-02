@@ -37,7 +37,8 @@ patch("kivy_ios/recipes/python3/__init__.py", [
      '                "STRIP={}".format(sh.xcrun("-find", "-sdk", plat.sdk, "strip").strip()),\n'
      '                "LDSHARED={} -bundle -undefined dynamic_lookup".format(build_env["CC"]),\n'
      '                "LDCXXSHARED={} -bundle -undefined dynamic_lookup".format(build_env["CXX"]),\n'
-     '                "LINKFORSHARED=-framework CoreFoundation",\n'),
+     '                "LINKFORSHARED=-framework CoreFoundation",\n'
+     '                "PKG_CONFIG=false",\n'),
     (r'"LDFLAGS=\{\} -undefined dynamic_lookup"', '"LDFLAGS={}"'),
     (r'("ac_cv_func_pthread_getcpuclockid=no",\n)',
      r'\1                "ac_cv_func_pthread_getattr_np=no",' + '\n'
