@@ -61,6 +61,9 @@ patch("kivy_ios/recipes/python3/ModulesSetup", [
     (r'^_testinternalcapi .*\n', ''),
     (r'^_testimportmultiple .*\n', ''),
 ])
+patch("kivy_ios/recipes/python3/ModulesSetup.mobile", [
+    (r"(_ctypes .*ffi)$", r"\1 -lffi"),
+])
 patch("kivy_ios/recipes/hostpython3/__init__.py", [
     (r'version = "3\.11\.\d+"',            f'version = "{PY}"'),
     (r'set_hostpython\(self, "3\.11"\)',   f'set_hostpython(self, "{MAJ}")'),
