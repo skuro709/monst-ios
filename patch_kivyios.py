@@ -54,6 +54,12 @@ patch("kivy_ios/recipes/python3/ModulesSetup", [
     (r'^audioop .*\n', ''),
     (r'^_hashlib .*', '_hashlib _hashopenssl.c -lssl -lcrypto -DUSE_SSL'),
     (r'^_ssl .*', '_ssl _ssl.c -lssl -lcrypto -DUSE_SSL'),
+    (r'_sqlite/util\.c -DSQLITE_OMIT_LOAD_EXTENSION',
+     '_sqlite/util.c -DSQLITE_OMIT_LOAD_EXTENSION -lsqlite3'),
+    (r'^_ctypes_test .*\n', ''),
+    (r'^_testbuffer .*\n', ''),
+    (r'^_testinternalcapi .*\n', ''),
+    (r'^_testimportmultiple .*\n', ''),
 ])
 patch("kivy_ios/recipes/hostpython3/__init__.py", [
     (r'version = "3\.11\.\d+"',            f'version = "{PY}"'),
