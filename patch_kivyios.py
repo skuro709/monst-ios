@@ -52,6 +52,8 @@ patch("kivy_ios/recipes/python3/ModulesSetup", [
     (r'^_sha256 .*\n', '_sha2 sha2module.c\n'),
     (r'^_sha512 .*\n', ''),
     (r'^audioop .*\n', ''),
+    (r'^_hashlib .*', '_hashlib _hashopenssl.c -lssl -lcrypto -DUSE_SSL'),
+    (r'^_ssl .*', '_ssl _ssl.c -lssl -lcrypto -DUSE_SSL'),
 ])
 patch("kivy_ios/recipes/hostpython3/__init__.py", [
     (r'version = "3\.11\.\d+"',            f'version = "{PY}"'),
